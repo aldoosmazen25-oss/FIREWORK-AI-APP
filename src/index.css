@@ -1,0 +1,682 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Firework AI — Official Three-Color Visual Identity & Token Architecture
+   Direction: Dark-First Professional Utility Design
+   Official Palette:
+     - MIDNIGHT NAVY: #080D16  (dominant foundation & structural depth)
+     - HYPER JADE:    #00D6A0  (active, interactive, selected, focus, progress)
+     - FIRE RED:      #FF3B30  (brand accent, primary emphasis, key actions, markers)
+   Supporting Navy Surfaces: #111925 · #151F2D · #1B2737
+   ========================================================================== */
+
+@theme inline {
+  /* Official Raw Brand Palette Tokens */
+  --color-navy-950: #050910;
+  --color-navy-900: #080D16;
+  --color-navy-850: #0C1320;
+  --color-navy-800: #111925;
+  --color-navy-750: #151F2D;
+  --color-navy-700: #1B2737;
+  --color-jade: #00D6A0;
+  --color-fire-red: #FF3B30;
+
+  /* Workspace Backgrounds & Structural Surfaces */
+  --color-canvas: var(--fw-bg-primary);
+  --color-panel: var(--fw-bg-secondary);
+  --color-surface: var(--fw-surface-elevated);
+  --color-surface-subtle: var(--fw-surface-subtle);
+  --color-surface-hover: var(--fw-surface-hover);
+  --color-surface-active: var(--fw-surface-active);
+  --color-input: var(--fw-input-bg);
+
+  /* Persistent Midnight Navy Navigation Shell */
+  --color-nav-bg: var(--fw-nav-bg);
+  --color-nav-surface: var(--fw-nav-surface);
+  --color-nav-hover: var(--fw-nav-hover);
+  --color-nav-active: var(--fw-nav-active);
+  --color-nav-border: var(--fw-nav-border);
+  --color-nav-ink: var(--fw-nav-ink);
+  --color-nav-muted: var(--fw-nav-muted);
+
+  /* Typography */
+  --color-ink: var(--fw-text-primary);
+  --color-ink-secondary: var(--fw-text-secondary);
+  --color-ink-muted: var(--fw-text-muted);
+
+  /* Borders & Dividers */
+  --color-line: var(--fw-border-subtle);
+  --color-line-strong: var(--fw-border-strong);
+
+  /* Accent 1 — Hyper Jade (#00D6A0): Active, Focused, Selected, Progress, Success */
+  --color-brand: var(--fw-brand);
+  --color-brand-hover: var(--fw-brand-hover);
+  --color-brand-active: var(--fw-brand-active);
+  --color-brand-soft: var(--fw-brand-soft);
+  --color-brand-border: var(--fw-brand-border);
+  --color-brand-contrast: var(--fw-brand-contrast);
+
+  /* Accent 2 — Fire Red (#FF3B30): Brand Emphasis, Key Actions, Highlights, Markers */
+  --color-fire: var(--fw-fire);
+  --color-fire-hover: var(--fw-fire-hover);
+  --color-fire-active: var(--fw-fire-active);
+  --color-fire-soft: var(--fw-fire-soft);
+  --color-fire-border: var(--fw-fire-border);
+  --color-fire-contrast: var(--fw-fire-contrast);
+
+  /* Semantic Status Tokens */
+  --color-success: var(--fw-success);
+  --color-success-soft: var(--fw-success-soft);
+  --color-warning: var(--fw-warning);
+  --color-warning-soft: var(--fw-warning-soft);
+  --color-danger: var(--fw-error);
+  --color-danger-soft: var(--fw-error-soft);
+
+  /* Typography Families */
+  --font-display: 'Geist', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Geist', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  /* ========================================================================
+     DEFAULT DARK-FIRST FOUNDATION — Midnight Navy (#080D16)
+     Supporting Navy Scale: #080D16 -> #0C1320 -> #111925 -> #151F2D -> #1B2737
+     ======================================================================== */
+  :root,
+  .dark {
+    --font-display: 'Geist', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Geist', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Official Identity Reference Tokens */
+    --fw-midnight-navy: #080D16;
+    --fw-hyper-jade: #00D6A0;
+    --fw-fire-red: #FF3B30;
+
+    /* Radius Scale */
+    --fw-radius-sm: 6px;
+    --fw-radius-md: 8px;
+    --fw-radius-lg: 10px;
+    --fw-radius-xl: 12px;
+
+    /* Dark-First Navy Surface Hierarchy */
+    --fw-bg-primary: #080D16;       /* Midnight Navy — dominant foundation */
+    --fw-bg-secondary: #0C1320;     /* Recessed rail / well */
+    --fw-surface-elevated: #111925; /* Primary structural panel */
+    --fw-surface-subtle: #151F2D;   /* Differentiated secondary surface */
+    --fw-surface-hover: #1B2737;    /* Interactive hover state */
+    --fw-surface-active: #223146;   /* Pressed / active neutral surface */
+    --fw-input-bg: #0C1320;         /* Crisp inset input background */
+
+    /* Readable High-Contrast Typography on Dark Navy */
+    --fw-text-primary: #F2F5F9;
+    --fw-text-secondary: #A8B3C2;
+    --fw-text-muted: #8492A6;
+
+    /* Navy Hairline Borders */
+    --fw-border-subtle: #1E2B3D;
+    --fw-border-strong: #2B3B52;
+
+    /* Persistent Midnight Navy Navigation Shell */
+    --fw-nav-bg: #080D16;
+    --fw-nav-surface: #111925;
+    --fw-nav-hover: #151F2D;
+    --fw-nav-active: #151F2D;
+    --fw-nav-border: #1E2B3D;
+    --fw-nav-ink: #F2F5F9;
+    --fw-nav-muted: #96A4B8;
+
+    /* Accent 1 — Exact Hyper Jade (#00D6A0) */
+    --fw-brand: #00D6A0;
+    --fw-brand-hover: #00BF8F;
+    --fw-brand-active: #00A87E;
+    --fw-brand-soft: rgba(0, 214, 160, 0.12);
+    --fw-brand-border: rgba(0, 214, 160, 0.36);
+    --fw-brand-contrast: #080D16;
+    --fw-focus-ring: rgba(0, 214, 160, 0.45);
+
+    /* Accent 2 — Exact Fire Red (#FF3B30) */
+    --fw-fire: #FF3B30;
+    --fw-fire-hover: #E6342A;
+    --fw-fire-active: #CC2B22;
+    --fw-fire-soft: rgba(255, 59, 48, 0.13);
+    --fw-fire-border: rgba(255, 59, 48, 0.40);
+    --fw-fire-contrast: #080D16;
+
+    /* Semantic Status (calibrated strictly within the brand ecosystem) */
+    --fw-success: #00D6A0;
+    --fw-success-soft: rgba(0, 214, 160, 0.12);
+    --fw-warning: #EAB308;
+    --fw-warning-soft: rgba(234, 179, 8, 0.12);
+    --fw-error: #FF3B30;
+    --fw-error-soft: rgba(255, 59, 48, 0.14);
+
+    /* Legacy Aliases */
+    --fw-bg: var(--fw-bg-primary);
+    --fw-surface: var(--fw-surface-elevated);
+    --fw-border: var(--fw-border-subtle);
+    --fw-text: var(--fw-text-primary);
+    --fw-muted: var(--fw-text-muted);
+    --fw-accent: var(--fw-brand);
+  }
+
+  /* Optional User-Selected Light Workspace (still anchored by Midnight Navy shell & Fire Red + Hyper Jade accents) */
+  html.light {
+    --fw-bg-primary: #ECEFF4;
+    --fw-bg-secondary: #E2E7EE;
+    --fw-surface-elevated: #F8F9FB;
+    --fw-surface-subtle: #F1F4F8;
+    --fw-surface-hover: #E9EDF3;
+    --fw-surface-active: #DCE2EB;
+    --fw-input-bg: #FFFFFF;
+
+    --fw-text-primary: #080D16;
+    --fw-text-secondary: #3E4C5E;
+    --fw-text-muted: #5A687B;
+
+    --fw-border-subtle: #CBD3DF;
+    --fw-border-strong: #B0BCCD;
+
+    /* Navigation Shell remains official Midnight Navy even in light mode */
+    --fw-nav-bg: #080D16;
+    --fw-nav-surface: #111925;
+    --fw-nav-hover: #151F2D;
+    --fw-nav-active: #151F2D;
+    --fw-nav-border: #1E2B3D;
+    --fw-nav-ink: #F2F5F9;
+    --fw-nav-muted: #96A4B8;
+
+    /* Accessible calibrated accents on light surfaces */
+    --fw-brand: #007A5B;
+    --fw-brand-hover: #00664C;
+    --fw-brand-active: #00543E;
+    --fw-brand-soft: rgba(0, 214, 160, 0.14);
+    --fw-brand-border: rgba(0, 122, 91, 0.36);
+    --fw-brand-contrast: #FFFFFF;
+
+    --fw-fire: #D92D20;
+    --fw-fire-hover: #B42318;
+    --fw-fire-active: #912018;
+    --fw-fire-soft: rgba(255, 59, 48, 0.10);
+    --fw-fire-border: rgba(217, 45, 32, 0.34);
+    --fw-fire-contrast: #FFFFFF;
+
+    --fw-success: #007A5B;
+    --fw-success-soft: rgba(0, 214, 160, 0.14);
+    --fw-warning: #A16207;
+    --fw-warning-soft: rgba(202, 138, 4, 0.12);
+    --fw-error: #D92D20;
+    --fw-error-soft: rgba(255, 59, 48, 0.10);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--fw-bg-primary);
+    color: var(--fw-text-primary);
+    color-scheme: dark;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--fw-brand);
+    outline-offset: 2px;
+  }
+
+  button, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Dominant Midnight Navy Application Canvas */
+.fw-ambient-canvas {
+  background-color: var(--fw-bg-primary);
+}
+
+/* ==========================================================================
+   Global Frosted-Glass Backdrop System & Stacking Hierarchy
+   - Blur intensity calibrated strictly between 8px and 14px
+   - Midnight Navy translucent scrim preserves background visibility
+   - Foreground panels remain completely sharp (blur lives strictly on scrim layer)
+   - Graceful opaque fallback when backdrop-filter is unavailable
+   ========================================================================== */
+:root,
+.dark {
+  --fw-backdrop-blur-subtle: 8px;
+  --fw-backdrop-blur: 12px;
+  --fw-backdrop-blur-strong: 14px;
+  --fw-backdrop-saturate: 118%;
+  --fw-backdrop-bg: rgba(8, 13, 22, 0.56);
+  --fw-backdrop-bg-panel: rgba(8, 13, 22, 0.42);
+  --fw-backdrop-bg-fallback: rgba(8, 13, 22, 0.84);
+  --fw-backdrop-duration: 210ms;
+  --fw-backdrop-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --fw-glass-header-bg: rgba(12, 19, 32, 0.82);
+  --fw-glass-nav-bg: rgba(8, 13, 22, 0.84);
+  --fw-glass-popover-bg: rgba(17, 25, 37, 0.94);
+
+  /* Centralized Stacking Scale */
+  --fw-z-sticky: 30;
+  --fw-z-floating: 40;
+  --fw-z-panel-backdrop: 45;
+  --fw-z-panel: 48;
+  --fw-z-drawer: 55;
+  --fw-z-modal: 60;
+  --fw-z-confirm: 65;
+  --fw-z-toast: 70;
+  --fw-z-skip-link: 80;
+}
+
+html.light {
+  --fw-backdrop-bg: rgba(8, 13, 22, 0.44);
+  --fw-backdrop-bg-panel: rgba(8, 13, 22, 0.32);
+  --fw-backdrop-bg-fallback: rgba(8, 13, 22, 0.72);
+
+  --fw-glass-header-bg: rgba(226, 231, 238, 0.82);
+  --fw-glass-nav-bg: rgba(8, 13, 22, 0.88);
+  --fw-glass-popover-bg: rgba(248, 249, 251, 0.95);
+}
+
+/* Frosted Translucent Utility Surface (headers & bars) */
+.glass-surface {
+  background-color: var(--fw-glass-header-bg);
+  border-color: var(--fw-border-subtle);
+  -webkit-backdrop-filter: blur(var(--fw-backdrop-blur-subtle)) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(var(--fw-backdrop-blur-subtle)) saturate(var(--fw-backdrop-saturate));
+}
+
+/* Elevated Popovers, Dialogs & Floating Drawers — Crisp Sharp Navy Panel */
+.glass-popover {
+  background-color: var(--fw-glass-popover-bg);
+  border: 1px solid var(--fw-border-strong);
+  box-shadow: 0 24px 56px -14px rgba(3, 6, 12, 0.72), 0 4px 16px -4px rgba(3, 6, 12, 0.48);
+  -webkit-backdrop-filter: blur(10px) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(10px) saturate(var(--fw-backdrop-saturate));
+}
+
+html.light .glass-popover {
+  box-shadow: 0 18px 42px -12px rgba(8, 13, 22, 0.2), 0 2px 10px -2px rgba(8, 13, 22, 0.1);
+}
+
+/* Legacy / Direct Modal Backdrop Scrim (unified with frosted glass) */
+.fw-backdrop {
+  background-color: var(--fw-backdrop-bg);
+  -webkit-backdrop-filter: blur(var(--fw-backdrop-blur)) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(var(--fw-backdrop-blur)) saturate(var(--fw-backdrop-saturate));
+}
+
+/* Frosted Sticky Chrome (Mobile Header, Desktop Header, Bottom Navigation) */
+.fw-glass-chrome {
+  background-color: var(--fw-glass-nav-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(10px) saturate(var(--fw-backdrop-saturate));
+}
+
+.fw-glass-header-desktop {
+  background-color: var(--fw-glass-header-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(10px) saturate(var(--fw-backdrop-saturate));
+}
+
+/* Dedicated Reusable Frosted Backdrop Layer (always sibling behind sharp foreground) */
+.fw-backdrop-layer {
+  background-color: var(--fw-backdrop-bg);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(0px) saturate(100%);
+  backdrop-filter: blur(0px) saturate(100%);
+  transition:
+    opacity var(--fw-backdrop-duration) var(--fw-backdrop-ease),
+    backdrop-filter var(--fw-backdrop-duration) var(--fw-backdrop-ease),
+    -webkit-backdrop-filter var(--fw-backdrop-duration) var(--fw-backdrop-ease),
+    background-color var(--fw-backdrop-duration) var(--fw-backdrop-ease);
+  will-change: opacity, backdrop-filter;
+}
+
+.fw-backdrop-layer[data-intensity='subtle'] {
+  background-color: var(--fw-backdrop-bg-panel);
+}
+
+.fw-backdrop-layer[data-state='open'] {
+  opacity: 1;
+}
+
+.fw-backdrop-layer[data-state='open'][data-intensity='subtle'] {
+  -webkit-backdrop-filter: blur(var(--fw-backdrop-blur-subtle)) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(var(--fw-backdrop-blur-subtle)) saturate(var(--fw-backdrop-saturate));
+}
+
+.fw-backdrop-layer[data-state='open'][data-intensity='standard'] {
+  -webkit-backdrop-filter: blur(var(--fw-backdrop-blur)) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(var(--fw-backdrop-blur)) saturate(var(--fw-backdrop-saturate));
+}
+
+.fw-backdrop-layer[data-state='open'][data-intensity='strong'] {
+  -webkit-backdrop-filter: blur(var(--fw-backdrop-blur-strong)) saturate(var(--fw-backdrop-saturate));
+  backdrop-filter: blur(var(--fw-backdrop-blur-strong)) saturate(var(--fw-backdrop-saturate));
+}
+
+/* Sharp Foreground Transition Wrapper (no blur ever applied here) */
+.fw-overlay-content {
+  transition:
+    opacity 190ms var(--fw-backdrop-ease),
+    transform 220ms var(--fw-backdrop-ease);
+  will-change: opacity, transform;
+}
+
+.fw-overlay-content[data-variant='modal'][data-state='closed'] {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.985);
+}
+
+.fw-overlay-content[data-variant='modal'][data-state='open'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.fw-overlay-content[data-variant='drawer'][data-state='closed'] {
+  opacity: 0.92;
+  transform: translate3d(-100%, 0, 0);
+}
+
+html[dir='rtl'] .fw-overlay-content[data-variant='drawer'][data-state='closed'] {
+  transform: translate3d(100%, 0, 0);
+}
+
+.fw-overlay-content[data-variant='drawer'][data-state='open'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Graceful fallback for browsers without backdrop-filter support */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fw-backdrop,
+  .fw-backdrop-layer,
+  .fw-backdrop-layer[data-intensity='subtle'] {
+    background-color: var(--fw-backdrop-bg-fallback);
+  }
+
+  .glass-surface,
+  .fw-glass-header-desktop {
+    background-color: var(--fw-bg-secondary);
+  }
+
+  .fw-glass-chrome {
+    background-color: var(--fw-nav-bg);
+  }
+
+  .glass-popover {
+    background-color: var(--fw-surface-elevated);
+  }
+}
+
+/* Flat Architectural Navy Panel — Tonal Depth & Crisp Hairline Border */
+.fw-glass-card {
+  position: relative;
+  background-color: var(--fw-surface-elevated);
+  border: 1px solid var(--fw-border-subtle);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.fw-glass-card:hover {
+  border-color: var(--fw-border-strong);
+}
+
+/* Lens AI Command Surface — Anchored in #111925 with Dual-Accent Fire Red + Hyper Jade Identity */
+.fw-lens-centerpiece {
+  position: relative;
+  border-radius: var(--fw-radius-lg);
+  background-color: var(--fw-surface-elevated);
+  border: 1px solid var(--fw-border-strong);
+  transition: border-color 150ms ease;
+}
+
+.fw-lens-centerpiece:focus-within {
+  border-color: var(--fw-brand);
+}
+
+.fw-lens-inner {
+  border-radius: calc(var(--fw-radius-lg) - 1px);
+  background-color: transparent;
+}
+
+/* Signature Dual-Accent Brand Rule (3px solid Fire Red segment + Hyper Jade continuation) */
+.fw-brand-rule {
+  display: flex;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--fw-border-subtle);
+}
+
+/* Restrained Tactile Transition */
+.fw-press {
+  transition: background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+/* Official Google Sign-In Material Button */
+.gsi-material-button {
+  user-select: none;
+  background-color: var(--fw-surface-subtle);
+  border: 1px solid var(--fw-border-strong);
+  border-radius: var(--fw-radius-md);
+  color: var(--fw-text-primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.gsi-material-button:hover {
+  background-color: var(--fw-surface-hover);
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gsi-material-button-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean Thin Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fw-border-strong) transparent;
+}
+
+.fw-nav-scroll {
+  scrollbar-color: #2B3B52 transparent;
+}
+
+/* ==========================================================================
+   Dedicated Mobile Foundation (< 768px) — Isolated from Desktop
+   ========================================================================== */
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Mobile-only horizontal overflow protection & dedicated mobile typography scale */
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  /* Prevent iOS Safari automatic zoom on form controls */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Dedicated Mobile Typography Scale:
+     - Page headings (h1): 22–26px
+     - Section headings (h2/h3): 17–20px
+     - Body text: 14–16px
+     - Secondary descriptions: 12–14px
+     - Navigation labels: 11–12px
+  */
+  main h1 {
+    font-size: 1.5rem;      /* 24px */
+    line-height: 1.28;
+  }
+
+  main .fw-mobile-h2 {
+    font-size: 1.125rem;    /* 18px */
+    line-height: 1.35;
+  }
+
+  main .fw-mobile-h3 {
+    font-size: 1.0625rem;   /* 17px */
+    line-height: 1.35;
+  }
+
+  main .fw-mobile-body {
+    font-size: 0.9375rem;   /* 15px */
+    line-height: 1.55;
+  }
+
+  html[dir='rtl'] main h1,
+  html[dir='rtl'] main h2,
+  html[dir='rtl'] main h3 {
+    line-height: 1.42;
+    letter-spacing: 0;
+  }
+
+  html[dir='rtl'] body {
+    line-height: 1.62;
+  }
+
+  /* Mobile slide-in touch scrolling */
+  .fw-touch-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Hide scrollbars cleanly on horizontal mobile tab strips */
+  .fw-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .fw-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Comfortable tap minimum on mobile drawer/nav items */
+  .fw-tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Subtle bottom-bar active indicator transition */
+  .fw-bottom-nav {
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Compositor-only Drawer Slide-In Animations (LTR from left, RTL from right) */
+@keyframes fw-drawer-in-ltr {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fw-drawer-in-rtl {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fw-sheet-in-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fw-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fw-drawer-panel {
+  animation: fw-drawer-in-ltr 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+html[dir='rtl'] .fw-drawer-panel {
+  animation-name: fw-drawer-in-rtl;
+}
+
+.fw-sheet-up {
+  animation: fw-sheet-in-up 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+.fw-backdrop-fade {
+  animation: fw-fade-in 180ms ease-out forwards;
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

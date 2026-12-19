@@ -1,0 +1,384 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account record including role, mode, and personal preferences (PII isolated to owner/admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 320 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "accountType": { "type": "string", "enum": ["freelancer", "client"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 3000 },
+        "country": { "type": "string", "maxLength": 100 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ar"] },
+        "mode": { "type": "string", "enum": ["work", "sleep"] },
+        "availability": { "type": "string", "enum": ["available", "busy", "offline"] },
+        "experienceLevel": { "type": "string", "enum": ["entry", "mid", "senior", "principal"] },
+        "hourlyRate": { "type": "integer" },
+        "skills": { "type": "array" },
+        "interests": { "type": "array" },
+        "preferredCategories": { "type": "array" },
+        "socialLinks": { "type": "object" },
+        "portfolio": { "type": "array" },
+        "workHistory": { "type": "array" },
+        "preferences": { "type": "object" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "accountType", "role", "accountStatus", "preferredLanguage", "mode", "availability", "experienceLevel", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public freelancer and client profile used by marketplace directory and project cards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "title": { "type": "string", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 3000 },
+        "country": { "type": "string", "maxLength": 100 },
+        "availability": { "type": "string", "enum": ["available", "busy", "offline"] },
+        "mode": { "type": "string", "enum": ["work", "sleep"] },
+        "experienceLevel": { "type": "string", "enum": ["entry", "mid", "senior", "principal"] },
+        "hourlyRate": { "type": "integer" },
+        "skills": { "type": "array" },
+        "preferredCategories": { "type": "array" },
+        "portfolio": { "type": "array" },
+        "workHistory": { "type": "array" },
+        "socialLinks": { "type": "object" },
+        "discoverable": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "availability", "mode", "experienceLevel", "discoverable", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Platform project and talent category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "nameEn", "nameAr", "active", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Marketplace project listing created by a client.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "skills": { "type": "array" },
+        "budgetType": { "type": "string", "enum": ["fixed", "hourly"] },
+        "budgetMin": { "type": "integer" },
+        "budgetMax": { "type": "integer" },
+        "duration": { "type": "string", "maxLength": 100 },
+        "experienceLevel": { "type": "string", "enum": ["entry", "mid", "senior", "principal"] },
+        "projectType": { "type": "string", "enum": ["one-time", "ongoing", "retainer"] },
+        "remote": { "type": "boolean" },
+        "requirements": { "type": "string", "maxLength": 4000 },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "open", "in_progress", "completed", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientUid", "title", "description", "category", "budgetType", "budgetMin", "duration", "experienceLevel", "projectType", "remote", "status", "createdAt", "updatedAt"]
+    },
+    "Proposal": {
+      "title": "Proposal",
+      "description": "Freelancer proposal submitted to a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "projectId": { "type": "integer" },
+        "projectClientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "freelancerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "approach": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "estimatedDuration": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "proposedBudget": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "submitted", "under_review", "accepted", "rejected", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "projectClientUid", "freelancerUid", "approach", "estimatedDuration", "proposedBudget", "status", "createdAt", "updatedAt"]
+    },
+    "Engagement": {
+      "title": "Engagement",
+      "description": "Active client-freelancer collaboration workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "projectId": { "type": "integer" },
+        "proposalId": { "type": "integer" },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "freelancerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 200 },
+        "projectCategory": { "type": "string", "maxLength": 100 },
+        "projectDescription": { "type": "string", "maxLength": 8000 },
+        "agreedBudget": { "type": "integer" },
+        "progress": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "review", "completed", "paused"] },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "clientUid", "freelancerUid", "agreedBudget", "progress", "status", "createdAt", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Deliverable milestone belonging to an engagement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "engagementId": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "amount": { "type": "integer" },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "submitted", "approved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "engagementId", "title", "amount", "status", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Personal or assigned workspace task.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assigneeUid": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "review", "completed"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "title", "status", "priority", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging thread between two users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "participantAUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantBUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "projectId": { "type": "integer" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "participantAUid", "participantBUid", "lastMessageAt", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Direct message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "conversationId": { "type": "integer" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "attachmentUrl": { "type": "string", "maxLength": 1000 },
+        "readAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderUid", "body", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "targetPage": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "essential": { "type": "boolean" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "type", "title", "body", "essential", "read", "createdAt"]
+    },
+    "SavedItem": {
+      "title": "SavedItem",
+      "description": "Bookmarked project or freelancer reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["project", "freelancer"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "itemType", "itemId", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Persistent Lens AI chat conversation owned by a single user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "title", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Message inside a Lens AI conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "conversationId": { "type": "integer" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 40000 },
+        "toolCalls": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "role", "content", "createdAt"]
+    },
+    "WorkspaceNote": {
+      "title": "WorkspaceNote",
+      "description": "Personal workspace note.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "pinned": { "type": "boolean" },
+        "colorTag": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "title", "content", "pinned", "colorTag", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User moderation report, privacy deletion request, or support ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["project", "user"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "details": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Per-user workspace activity log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "action", "entityType", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private authenticated user accounts containing PII and preferences."
+    },
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public non-PII profiles used in the freelancer directory and project cards."
+    },
+    "/categories/{slug}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Platform project and talent categories."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Marketplace project listings."
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Freelancer proposals tied to projects."
+    },
+    "/engagements/{engagementId}": {
+      "schema": { "$ref": "#/entities/Engagement" },
+      "description": "Active client-freelancer collaboration engagements."
+    },
+    "/engagements/{engagementId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Milestones within an engagement."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "User workspace tasks."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct messaging conversations between two participants."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a direct conversation."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notification inbox items."
+    },
+    "/saved_items/{itemDocId}": {
+      "schema": { "$ref": "#/entities/SavedItem" },
+      "description": "Saved projects and freelancers per user."
+    },
+    "/ai_conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Persistent Lens AI conversations owned by a user."
+    },
+    "/ai_conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Messages belonging to a Lens AI conversation."
+    },
+    "/workspace_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceNote" },
+      "description": "Personal workspace notes."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports, deletion requests, and support tickets."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Per-user workspace activity history."
+    }
+  }
+}
