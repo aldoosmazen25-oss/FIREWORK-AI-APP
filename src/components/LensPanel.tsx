@@ -43,6 +43,12 @@ import {
   type StagedVisionFile,
   type VisionAnalysisMode,
 } from './LensMultimodalDock';
+import { loadProfessionalProfileStatus } from '../lib/intelligence-store';
+import { OpportunityReportCard } from './OpportunityReportCard';
+import type {
+  ImageClassificationResult,
+  OpportunityDecisionReport,
+} from '../types/opportunity';
 
 type LensErrorCategory =
   | 'not_signed_in'
@@ -692,6 +698,19 @@ export function LensPanel({ compact = false, onClose }: LensPanelProps) {
 
     try {
       const idToken = firebaseUser ? await getFreshIdToken() : null;
+      let userProfile = null;
+      if (firebaseUser) {
+        try {
+          const status = await loadProfessionalProfileStatus(firebaseUser.uid);
+          if (status.hasMeaningfulData && status.profile) {
+            userProfile = status.profile;
+          }
+        } catch {
+          // Graceful fallback: server may load profile via Admin SDK or prompt completion cleanly
+          userProfile = null;
+        }
+      }
+
       const response = await fetch('/api/vision/analyze', {
         method: 'POST',
         headers: {
@@ -708,6 +727,7 @@ export function LensPanel({ compact = false, onClose }: LensPanelProps) {
           instructions: instructionsSnapshot || undefined,
           language,
           priorVisualMemory: combinedMultimodalContext,
+          userProfile,
         }),
       });
 
@@ -719,6 +739,8 @@ export function LensPanel({ compact = false, onClose }: LensPanelProps) {
         thinkingLevel?: string;
         imageCount?: number;
         freelanceSignalsDetected?: boolean;
+        classification?: ImageClassificationResult;
+        opportunityReport?: OpportunityDecisionReport;
         contextDigest?: string;
         followUpSuggestions?: string[];
         durationMs?: number;
@@ -756,6 +778,8 @@ export function LensPanel({ compact = false, onClose }: LensPanelProps) {
           thinkingLevel: payload.thinkingLevel,
           imageCount: payload.imageCount ?? filesSnapshot.length,
           freelanceModeActive: Boolean(payload.freelanceSignalsDetected),
+          classification: payload.classification,
+          opportunityReport: payload.opportunityReport,
           followUpSuggestions: payload.followUpSuggestions ?? [],
           durationMs: payload.durationMs,
         },
@@ -1560,16 +1584,34 @@ export function LensPanel({ compact = false, onClose }: LensPanelProps) {
 
                       {meta?.kind === 'vision' && (
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 text-[11px] text-ink-muted">
-                          <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide text-fire">
+                          <span
+                            className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide ${
+                              meta.opportunityReport && !meta.opportunityReport.needsClarification
+                                ? 'text-brand'
+                                : 'text-fire'
+                            }`}
+                          >
                             <Eye className="h-3.5 w-3.5" />
                             <span>
-                              {meta.freelanceModeActive
+                              {meta.opportunityReport?.needsClarification
                                 ? isAr
-                                  ? `رؤية ذكية · وضع العمل الحر (${meta.imageCount ?? 1})`
-                                  : `AI Vision · Freelance Mode (${meta.imageCount ?? 1})`
-                                : isAr
-                                  ? `نظام الرؤية الشامل · ${meta.visionMode || 'auto'} (${meta.imageCount ?? 1})`
-                                  : `Universal AI Vision · ${meta.visionMode || 'auto'} (${meta.imageCount ?? 1})`}
+                                  ? `تحليل بصري · يلزم توضيح (${meta.imageCount ?? 1})`
+                                  : `AI Vision · Clarification Needed (${meta.imageCount ?? 1})`
+                                : meta.opportunityReport
+                                  ? isAr
+                                    ? `تقييم فرصة عمل حر ذكي (${meta.imageCount ?? 1})`
+                                    : `Freelance Opportunity Evaluation (${meta.imageCount ?? 1})`
+                                  : meta.classification
+                                    ? isAr
+                                      ? `نظام الرؤية الشامل · ${meta.classification.category.replace(/_/g, ' ')} (${meta.imageCount ?? 1})`
+                                      : `Universal AI Vision · ${meta.classification.category.replace(/_/g, ' ')} (${meta.imageCount ?? 1})`
+                                    : meta.freelanceModeActive
+                                      ? isAr
+                                        ? `رؤية ذكية · وضع العمل الحر (${meta.imageCount ?? 1})`
+                                        : `AI Vision · Freelance Mode (${meta.imageCount ?? 1})`
+                                      : isAr
+                                        ? `نظام الرؤية الشامل · ${meta.visionMode || 'auto'} (${meta.imageCount ?? 1})`
+                                        : `Universal AI Vision · ${meta.visionMode || 'auto'} (${meta.imageCount ?? 1})`}
                             </span>
                           </span>
                           {meta.durationMs && (
@@ -1578,7 +1620,22 @@ export function LensPanel({ compact = false, onClose }: LensPanelProps) {
                         </div>
                       )}
 
-                      {renderFormattedText(msg.content)}
+                      {meta?.opportunityReport ? (
+                        <OpportunityReportCard
+                          report={meta.opportunityReport}
+                          isAr={isAr}
+                          onCompleteProfile={(mode) => {
+                            if (mode === 'auth') {
+                              setAuthModalOpen(true);
+                            } else {
+                              setActivePage('professional-profile');
+                              if (compact && onClose) onClose();
+                            }
+                          }}
+                        />
+                      ) : (
+                        renderFormattedText(msg.content)
+                      )}
 
                       {meta?.followUpSuggestions && meta.followUpSuggestions.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-2.5">

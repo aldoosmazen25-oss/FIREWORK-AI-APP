@@ -6,6 +6,16 @@ import {
   logAiDiagnostic,
   withGeminiRetry,
 } from './gemini-service.ts';
+import type { ProfessionalProfileRecord } from '../types/intelligence.ts';
+import type {
+  ImageClassificationResult,
+  OpportunityDecisionReport,
+  OpportunityWorkloadContext,
+} from '../types/opportunity.ts';
+import {
+  classifyUploadedVisuals,
+  evaluateOpportunityFromImages,
+} from './opportunity-evaluator.ts';
 
 export type VisionAnalysisMode =
   | 'auto'
@@ -32,6 +42,9 @@ export interface VisionAnalyzeInput {
   instructions?: string;
   language: 'en' | 'ar';
   priorVisualMemory?: string | null;
+  isAuthenticated?: boolean;
+  userProfile?: ProfessionalProfileRecord | null;
+  activeWorkload?: OpportunityWorkloadContext | null;
 }
 
 export interface VisionRoutingDecision {
@@ -48,6 +61,8 @@ export interface VisionAnalysisResult {
   effectiveMode: VisionAnalysisMode;
   imageCount: number;
   freelanceSignalsDetected: boolean;
+  classification?: ImageClassificationResult;
+  opportunityReport?: OpportunityDecisionReport;
   analysisMarkdown: string;
   contextDigest: string;
   followUpSuggestions: string[];
@@ -261,6 +276,61 @@ export async function analyzeVisualInputs(
     instructions: input.instructions,
   });
 
+  // STAGE 1: Mandatory Multimodal Image Classification for Auto & Freelance Brief modes
+  // Routes Upwork/Khamsat/Mostaql/Fiverr/client/job screenshots straight into the
+  // Freelance Opportunity Intelligence engine, and unreadable screenshots into a
+  // clarification request — while unrelated images keep normal general analysis.
+  let classification: ImageClassificationResult | undefined;
+  const requestedMode = input.mode || 'auto';
+  if (requestedMode === 'auto' || requestedMode === 'freelance_project') {
+    classification = await classifyUploadedVisuals({
+      items: normalizedItems,
+      instructions: input.instructions,
+      language: input.language,
+      requestId,
+    });
+
+    const shouldEvaluateOpportunity =
+      classification.activateOpportunityWorkflow ||
+      classification.category === 'unrecognized_or_incomplete' ||
+      classification.readability === 'unreadable' ||
+      requestedMode === 'freelance_project';
+
+    if (shouldEvaluateOpportunity) {
+      const evaluated = await evaluateOpportunityFromImages({
+        items: normalizedItems,
+        classification,
+        instructions: input.instructions,
+        language: input.language,
+        isAuthenticated: Boolean(input.isAuthenticated),
+        userProfile: input.userProfile ?? null,
+        activeWorkload: input.activeWorkload ?? null,
+        requestId,
+      });
+
+      const durationMs = Date.now() - startedAt;
+      const contextDigest = [
+        `[OPPORTUNITY EVALUATION — ${new Date().toISOString()} | category=${classification.category} | platform=${evaluated.report.extractedProject.platformName} | profile=${evaluated.report.profileCompatibility.profileStatus} | rec=${evaluated.report.scoring.recommendation} | files=${normalizedItems.map((i) => i.fileName).join(', ')}]`,
+        evaluated.analysisMarkdown.slice(0, 4500),
+      ].join('\n');
+
+      return {
+        requestId,
+        model: LENS_MODELS.chat,
+        thinkingLevel: String(ThinkingLevel.HIGH),
+        effectiveMode: 'freelance_project',
+        imageCount: normalizedItems.length,
+        freelanceSignalsDetected: classification.activateOpportunityWorkflow,
+        classification,
+        opportunityReport: evaluated.report,
+        analysisMarkdown: evaluated.analysisMarkdown,
+        contextDigest,
+        followUpSuggestions: evaluated.followUpSuggestions,
+        durationMs,
+      };
+    }
+  }
+
   const systemInstruction = buildVisionSystemInstruction({
     language: input.language,
     mode: routing.effectiveMode,
@@ -368,6 +438,7 @@ export async function analyzeVisualInputs(
     effectiveMode: routing.effectiveMode,
     imageCount: normalizedItems.length,
     freelanceSignalsDetected,
+    classification,
     analysisMarkdown,
     contextDigest,
     followUpSuggestions,

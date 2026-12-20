@@ -14,6 +14,11 @@ import {
   X,
 } from 'lucide-react';
 
+import type {
+  ImageClassificationResult,
+  OpportunityDecisionReport,
+} from '../types/opportunity';
+
 export type VisionAnalysisMode =
   | 'auto'
   | 'general'
@@ -70,6 +75,8 @@ export interface MultimodalMessageMeta {
   visionMode?: string;
   thinkingLevel?: string;
   imageCount?: number;
+  classification?: ImageClassificationResult;
+  opportunityReport?: OpportunityDecisionReport;
   followUpSuggestions?: string[];
   durationMs?: number;
 }

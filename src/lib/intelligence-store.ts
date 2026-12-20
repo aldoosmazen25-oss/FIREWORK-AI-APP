@@ -132,6 +132,39 @@ export async function loadProfessionalProfile(
 }
 
 /**
+ * Loads the actual professional_profiles/{uid} document without inventing a fake empty default.
+ * Used by Lens AI opportunity evaluation to enforce strict profile honesty.
+ */
+export async function loadProfessionalProfileStatus(uid: string): Promise<{
+  exists: boolean;
+  hasMeaningfulData: boolean;
+  profile: ProfessionalProfileRecord | null;
+}> {
+  const ref = doc(db, 'professional_profiles', uid);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      return { exists: false, hasMeaningfulData: false, profile: null };
+    }
+    const mapped = mapDocToProfessionalProfile(uid, snap.data());
+    const hasMeaningfulData =
+      mapped.skills.length > 0 ||
+      mapped.specializations.length > 0 ||
+      mapped.customSpecializations.length > 0 ||
+      mapped.services.length > 0 ||
+      mapped.experience.entries.length > 0 ||
+      Boolean(mapped.personalInfo.headline?.trim() || mapped.personalInfo.bio?.trim());
+    return {
+      exists: true,
+      hasMeaningfulData,
+      profile: mapped,
+    };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, `professional_profiles/${uid}`);
+  }
+}
+
+/**
  * Persists onboarding progress (draft) OR final completed profile.
  * ONLY updates `users/{uid}.onboardingCompleted = true` AFTER `professional_profiles/{uid}` succeeds!
  */

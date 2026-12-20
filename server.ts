@@ -4,6 +4,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 import { requireAuth, optionalAuth, type AuthRequest } from './src/middleware/auth.ts';
+import { tryLoadProfessionalProfileFromAdmin } from './src/lib/firebase-admin.ts';
 import * as queries from './src/db/queries.ts';
 import { db, getDatabaseConnectionDiagnostics } from './src/db/index.ts';
 import { categories } from './src/db/schema.ts';
@@ -1088,7 +1089,7 @@ async function startServer() {
     express.json({ limit: '28mb' }),
     optionalAuth,
     rateLimit(15, 60_000, 'vision-analyze'),
-    async (req, res) => {
+    async (req: AuthRequest, res) => {
       try {
         if (!hasConfiguredGeminiKey()) {
           return res.status(503).json({
@@ -1096,6 +1097,36 @@ async function startServer() {
             error: 'Gemini API key is not configured on the server.',
           });
         }
+
+        // Retrieve REAL authenticated user's professional profile from Firebase Firestore.
+        // Never use a fictional default profile or trust mismatched UIDs.
+        let resolvedProfile = null;
+        if (req.user?.uid) {
+          const adminResult = await tryLoadProfessionalProfileFromAdmin(req.user.uid);
+          if (adminResult.attempted) {
+            resolvedProfile = adminResult.found ? adminResult.profile : null;
+          } else if (
+            req.body?.userProfile &&
+            typeof req.body.userProfile === 'object' &&
+            req.body.userProfile.uid === req.user.uid
+          ) {
+            resolvedProfile = req.body.userProfile;
+          }
+        }
+
+        const rawWorkload = req.body?.activeWorkload;
+        const activeWorkload =
+          rawWorkload && typeof rawWorkload === 'object'
+            ? {
+                activeEngagementsCount: Number.isFinite(Number(rawWorkload.activeEngagementsCount))
+                  ? Math.max(0, Math.round(Number(rawWorkload.activeEngagementsCount)))
+                  : undefined,
+                openTasksCount: Number.isFinite(Number(rawWorkload.openTasksCount))
+                  ? Math.max(0, Math.round(Number(rawWorkload.openTasksCount)))
+                  : undefined,
+              }
+            : null;
+
         const items = Array.isArray(req.body?.items) ? req.body.items : [];
         const result = await analyzeVisualInputs({
           items,
@@ -1107,6 +1138,9 @@ async function startServer() {
             typeof req.body?.priorVisualMemory === 'string'
               ? req.body.priorVisualMemory.slice(0, 6000)
               : null,
+          isAuthenticated: Boolean(req.user?.uid),
+          userProfile: resolvedProfile,
+          activeWorkload,
         });
         return res.json(result);
       } catch (error) {
